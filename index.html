@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Погладь котика</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(180deg, #FF99AC 0%, #FFF0F3 100%) !important;
+        background-attachment: fixed;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    #main-screen,
+    #pet-screen {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+    }
+    #main-screen { display: flex !important; }
+    h1 {
+        margin: 0 0 40px;
+        color: #333;
+    }
+    .cards {
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: nowrap;
+    }
+    .card {
+        background: #ffffff;
+        border-radius: 24px !important;
+        overflow: hidden;
+        min-height: 520px;
+        width: 200px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 10px;
+        box-sizing: border-box;
+    }
+    .card img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 16px;
+        user-drag: none;
+    }
+    .card button {
+        margin-top: auto;
+        padding: 8px 12px;
+        font-size: 14px;
+        cursor: pointer;
+    }
+    /* pet screen styles */
+    #pet-screen .pet-card {
+        background: #ffffff;
+        border-radius: 24px !important;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+        max-width: 340px;
+    }
+    #pet-screen .pet-card img {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+        border-radius: 16px;
+        user-drag: none;
+    }
+    #pet-screen .back-btn {
+        margin-top: 20px;
+        max-width: 200px;
+        width: 100%;
+        padding: 8px 12px;
+        font-size: 14px;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+<div id="main-screen">
+    <h1>Погладь котика</h1>
+    <div class="cards" id="cards-container"></div>
+    <script>
+        const cats = [
+            {
+                id: 'ryzhik',
+                name: 'Рыжик',
+                description: 'Большой любитель поспать на солнышке и помурчать под ушком. Очень дружелюбный рыжий комок шерсти.',
+                imgCalm: 'https://i.ibb.co/9kjn0BWS/photo-1-2026-06-24-01-53-01.jpg',
+                imgHappy: 'https://i.ibb.co/jvTKVxyn/photo-2-2026-06-24-01-53-01.jpg'
+            },
+            {
+                id: 'chernysh',
+                name: 'Черныш',
+                description: 'Спокойный и немного загадочный джентльмен в чёрно-белом смокинге. Ждёт твоих нежных поглаживаний.',
+                imgCalm: 'https://i.ibb.co/VcGfCSZy/photo-3-2026-06-24-01-53-01.jpg',
+                imgHappy: 'https://i.ibb.co/QFhhxMZb/photo-4-2026-06-24-01-53-01.jpg'
+            },
+            {
+                id: 'zefirka',
+                name: 'Зефирка',
+                description: 'Нежная и пушистая белая принцесса. Быстро начинает мурчать, если почесать за ушком.',
+                imgCalm: 'https://i.ibb.co/ZRzXZWY8/photo-5-2026-06-24-01-53-01.jpg',
+                imgHappy: 'https://i.ibb.co/1fHnGG0h/photo-6-2026-06-24-01-53-01.jpg'
+            },
+            {
+                id: 'kuki',
+                name: 'Куки',
+                description: 'Жизнерадостная и очень ласковая кошечка. Она настолько обожает ласку, что ваше общение станет истинным антистрессом.',
+                imgCalm: 'https://i.ibb.co/7dJpvwgf/photo-7-2026-06-24-01-53-01.jpg',
+                imgHappy: 'https://i.ibb.co/0VVh6wv1/photo-8-2026-06-24-01-53-01.jpg'
+            }
+        ];
+        const cardsContainer = document.getElementById('cards-container');
+        cats.forEach(cat => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.dataset.id = cat.id;
+            card.innerHTML = `
+                <img src="${cat.imgCalm}" data-normal="${cat.imgCalm}" data-happy="${cat.imgHappy}" draggable="false" alt="${cat.name}">
+                <p>${cat.description}</p>
+                <button class="pet-btn">Погладить</button>
+            `;
+            cardsContainer.appendChild(card);
+        });
+    </script>
+    </div>
+</div>
+
+<div id="pet-screen"></div>
+
+<script>
+    // Global purr audio
+    const purrAudio = new Audio('purr.mp3');
+    purrAudio.loop = true;
+
+    // Prevent default dragging for all images
+    document.addEventListener('dragstart', e => {
+        if (e.target.tagName === 'IMG') e.preventDefault();
+    });
+
+    const mainScreen = document.getElementById('main-screen');
+    const petScreen = document.getElementById('pet-screen');
+
+    // Delegate click on "Погладить" buttons (cards are generated dynamically)
+    mainScreen.addEventListener('click', e => {
+        if (!e.target.classList.contains('pet-btn')) return;
+        const btn = e.target;
+        const card = btn.closest('.card');
+        const img = card.querySelector('img');
+        const desc = card.querySelector('p').textContent;
+        mainScreen.style.display = 'none';
+        const petCard = document.createElement('div');
+        petCard.className = 'pet-card';
+        petCard.innerHTML = `
+            <img src="${img.dataset.normal}" data-normal="${img.dataset.normal}" data-happy="${img.dataset.happy}" draggable="false" alt="${img.alt}">
+            <p>${desc}</p>
+            <button class="back-btn">Назад к выбору</button>
+        `;
+        const petImg = petCard.querySelector('img');
+        const startPet = () => { petImg.src = petImg.dataset.happy; purrAudio.currentTime = 0; purrAudio.play(); };
+        const stopPet = () => { petImg.src = petImg.dataset.normal; purrAudio.pause(); purrAudio.currentTime = 0; };
+        petImg.addEventListener('mousedown', startPet);
+        petImg.addEventListener('touchstart', ev => { ev.preventDefault(); startPet(); });
+        petImg.addEventListener('mouseup', stopPet);
+        petImg.addEventListener('mouseleave', stopPet);
+        petImg.addEventListener('touchend', stopPet);
+        petImg.addEventListener('touchcancel', stopPet);
+        petCard.querySelector('.back-btn').addEventListener('click', () => {
+            purrAudio.pause();
+            purrAudio.currentTime = 0;
+            petScreen.innerHTML = '';
+            petScreen.style.display = 'none';
+            mainScreen.style.display = 'flex';
+        });
+        petScreen.appendChild(petCard);
+        petScreen.style.display = 'flex';
+    });
+</script>
+</body>
+</html>
